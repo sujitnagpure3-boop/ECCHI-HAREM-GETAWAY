@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECCHI HAREM — Gateway</title>
+<style>
+  :root {
+    --bg: #07050e;
+    --panel: #120b1f;
+    --pink: #ff2e88;
+    --violet: #9d4edd;
+    --cyan: #38bdf8;
+    --text: #f7f4ff;
+    --muted: #b5a5c9;
+    --line: rgba(255, 46, 136, 0.32);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255, 46, 136, 0.22), transparent 45%),
+      radial-gradient(circle at 85% 20%, rgba(157, 78, 221, 0.24), transparent 45%),
+      var(--bg);
+  }
+
+  .card {
+    width: 100%;
+    max-width: 480px;
+    padding: 30px 26px;
+    border-radius: 24px;
+    text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .logo {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, #ff70b8, #c77dff, var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    color: #ffd6e8;
+    background: rgba(255, 46, 136, 0.2);
+    border: 1px solid rgba(255, 46, 136, 0.5);
+  }
+
+  h1 { margin: 8px 0; font-size: 30px; }
+  p { margin: 0 auto 14px; color: var(--muted); line-height: 1.6; font-size: 14px; }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 22px 0;
+  }
+
+  .step {
+    padding: 12px 6px;
+    border-radius: 14px;
+    font-size: 12px;
+    color: #8f7ea3;
+    border: 1px solid rgba(199, 125, 255, 0.2);
+    background: rgba(7, 5, 14, 0.6);
+  }
+
+  .step.active {
+    color: var(--text);
+    border-color: var(--pink);
+    background: rgba(255, 46, 136, 0.18);
+  }
+
+  .box {
+    padding: 16px;
+    border-radius: 14px;
+    background: rgba(7, 5, 14, 0.85);
+    border: 1px dashed rgba(199, 125, 255, 0.3);
+    margin-bottom: 14px;
+  }
+
+  .label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .actions { display: grid; gap: 10px; }
+
+  button {
+    width: 100%;
+    padding: 14px;
+    border: 0;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+
+  button:hover:not(:disabled) { transform: translateY(-1px); }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  #confirm { background: linear-gradient(90deg, var(--pink), var(--violet)); }
+  #continue { background: linear-gradient(90deg, var(--violet), var(--cyan)); }
+  #cancel { background: transparent; border: 1px solid rgba(255, 255, 255, 0.16); color: var(--muted); }
+
+  #error { color: #ff7aa2; font-size: 13px; min-height: 18px; }
+
+  /* Keep hidden to match original behavior */
+  #host, #address { display: none !important; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="top">
+      <span class="logo">✦ ECCHI HAREM</span>
+      <span class="badge">18+</span>
+    </div>
+
+    <h1>One step away.</h1>
+    <p>Confirm before leaving <strong>ECCHI HAREM</strong> for the external link.</p>
+
+    <div class="steps">
+      <div class="step active" id="s1">1. Review</div>
+      <div class="step" id="s2">2. Confirm</div>
+      <div class="step" id="s3">3. Go</div>
+    </div>
+
+    <div class="box">
+      <span class="label">DESTINATION</span>
+      <h3 id="host">Checking link...</h3>
+      <p id="address"></p>
+      <div id="error"></div>
+    </div>
+
+    <div class="actions">
+      <button id="confirm" disabled>Confirm destination</button>
+      <button id="continue" disabled>Continue to website</button>
+      <button id="cancel" type="button">Reset / Go back</button>
+    </div>
+  </main>
+
+  <script>
+    const raw = new URLSearchParams(location.search).get("url");
+    const el = (id) => document.getElementById(id);
+    const steps = [el("s1"), el("s2"), el("s3")];
+    let destination = null;
+
+    const setStep = (n) => steps.forEach((s, i) => s.classList.toggle("active", i === n - 1));
+
+    try {
+      if (!raw) throw new Error("No destination link provided.");
+      destination = new URL(raw);
+      if (!["http:", "https:"].includes(destination.protocol)) {
+        throw new Error("Only HTTP and HTTPS links are allowed.");
+      }
+      el("host").textContent = destination.hostname;
+      el("address").textContent = destination.href;
+      el("confirm").disabled = false;
+    } catch (err) {
+      el("host").textContent = "Invalid destination";
+      el("error").textContent = err.message;
+    }
+
+    el("confirm").onclick = () => {
+      el("confirm").disabled = true;
+      el("continue").disabled = false;
+      setStep(2);
+    };
+
+    el("continue").onclick = () => {
+      if (!destination) return;
+      setStep(3);
+      location.assign(destination.href);
+    };
+
+    el("cancel").onclick = () => {
+      if (destination) {
+        el("confirm").disabled = false;
+        el("continue").disabled = true;
+        setStep(1);
+      } else if (history.length > 1) {
+        history.back();
+      }
+    };
+  </script>
+</body>
+</html>
