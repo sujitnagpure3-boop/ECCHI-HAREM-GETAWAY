@@ -32,7 +32,6 @@
       var(--bg);
   }
 
-  /* Top-left Support button (approx. 2.2 in wide) */
   .support-btn {
     position: fixed;
     top: 16px;
@@ -51,10 +50,7 @@
     background: linear-gradient(90deg, var(--pink), var(--violet));
     border: 1px solid rgba(255, 255, 255, 0.18);
     box-shadow: 0 8px 22px rgba(255, 46, 136, 0.32);
-    transition: transform 0.15s ease, opacity 0.2s ease;
   }
-
-  .support-btn:hover { transform: translateY(-1px); opacity: 0.95; }
 
   .card {
     width: 100%;
@@ -137,25 +133,9 @@
     margin-bottom: 6px;
   }
 
-  #host {
-    margin: 0;
-    font-size: 15px;
-    color: var(--cyan);
-    word-break: break-word;
-  }
-
-  #status {
-    margin: 6px 0 0;
-    font-size: 12.5px;
-    color: var(--muted);
-  }
-
-  #error {
-    color: #ff7aa2;
-    font-size: 13px;
-    margin-top: 6px;
-    min-height: 18px;
-  }
+  #host { margin: 0; font-size: 15px; color: var(--cyan); word-break: break-word; }
+  #status { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+  #error { color: #ff7aa2; font-size: 13px; margin-top: 6px; min-height: 18px; }
 
   .actions { display: grid; gap: 10px; }
 
@@ -189,19 +169,40 @@
     color: var(--muted);
   }
 
-  .copy-link {
+  .pill-btn {
     width: auto;
-    padding: 6px 12px;
+    padding: 7px 13px;
     border-radius: 999px;
-    font-size: 11.5px;
+    font-size: 12px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.14);
     color: var(--text);
   }
+
+  .encoder {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: left;
+  }
+
+  .row { display: flex; gap: 8px; margin-bottom: 8px; }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(199, 125, 255, 0.28);
+    background: #090612;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+  }
+
+  textarea { min-height: 66px; resize: vertical; margin-bottom: 8px; }
 </style>
 </head>
 <body>
-  <!-- Change href below if you have a separate support link -->
   <a class="support-btn" href="https://t.me/+lXdIeKLMNtk0ZmE9" target="_blank" rel="noopener noreferrer">
     Support
   </a>
@@ -235,33 +236,72 @@
     </div>
 
     <div class="meta">
-      <span>Secure external gateway</span>
-      <button id="copyBtn" class="copy-link" type="button">Copy link</button>
+      <span id="modeLabel">Encoding: auto</span>
+      <button id="toggleEncoder" class="pill-btn" type="button">Link Encoder</button>
     </div>
+
+    <section class="encoder" id="encoderPanel" hidden>
+      <span class="label">BUILD ENCODED GATEWAY LINK</span>
+      <div class="row">
+        <input id="rawInput" type="url" placeholder="https://example.com/page">
+        <select id="codecSelect" style="max-width: 120px;">
+          <option value="b64">Base64</option>
+          <option value="pct">Percent</option>
+        </select>
+      </div>
+      <textarea id="encodedOutput" readonly placeholder="Encoded link appears here..."></textarea>
+      <button id="copyEncoded" class="pill-btn" type="button" style="width:100%;">Copy encoded link</button>
+    </section>
   </main>
 
   <script>
-    const raw = new URLSearchParams(location.search).get("url");
+    const params = new URLSearchParams(location.search);
     const el = (id) => document.getElementById(id);
     const steps = [el("s1"), el("s2"), el("s3")];
     let destination = null;
     let timer = null;
 
     const setStep = (n) => steps.forEach((s, i) => s.classList.toggle("active", i === n - 1));
+    const stopTimer = () => { if (timer) { clearInterval(timer); timer = null; } };
 
-    const stopTimer = () => {
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
-      }
+    const toBase64Url = (str) =>
+      btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+    const fromBase64Url = (str) => {
+      const norm = str.replace(/-/g, "+").replace(/_/g, "/");
+      const padded = norm + "=".repeat((4 - (norm.length % 4)) % 4);
+      return decodeURIComponent(escape(atob(padded)));
     };
 
+    function resolveDestination() {
+      const b64 = params.get("b64");
+      if (b64) return { raw: fromBase64Url(b64), mode: "base64" };
+
+      const u = params.get("u");
+      if (u) return { raw: decodeURIComponent(u), mode: "percent" };
+
+      const urlParam = params.get("url");
+      if (!urlParam) throw new Error("No destination link provided.");
+
+      // If someone pasted a Base64 string inside ?url=
+      if (/^[A-Za-z0-9\-_]{12,}$/.test(urlParam) && !urlParam.includes("://")) {
+        try {
+          const decoded = fromBase64Url(urlParam);
+          if (/^https?:\/\//i.test(decoded)) return { raw: decoded, mode: "base64 (?url=)" };
+        } catch {}
+      }
+
+      const decodedPct = decodeURIComponent(urlParam);
+      return { raw: decodedPct, mode: decodedPct !== urlParam ? "percent (?url=)" : "plain (?url=)" };
+    }
+
     try {
-      if (!raw) throw new Error("No destination link provided. Add ?url=https://example.com");
+      const { raw, mode } = resolveDestination();
       destination = new URL(raw);
       if (!["http:", "https:"].includes(destination.protocol)) {
         throw new Error("Only HTTP and HTTPS links are allowed.");
       }
+      el("modeLabel").textContent = `Encoding: ${mode}`;
       el("host").textContent = destination.hostname;
       el("status").textContent = "Ready for verification.";
       el("confirm").disabled = false;
@@ -277,9 +317,7 @@
       setStep(2);
 
       let left = 5;
-      el("status").textContent = `Auto-enabling redirect in ${left}s...`;
       el("continue").textContent = `Continue now (${left}s)`;
-
       stopTimer();
       timer = setInterval(() => {
         left -= 1;
@@ -289,7 +327,6 @@
           el("status").textContent = "Ready to go.";
         } else {
           el("continue").textContent = `Continue now (${left}s)`;
-          el("status").textContent = `Auto-enabling redirect in ${left}s...`;
         }
       }, 1000);
     };
@@ -298,7 +335,6 @@
       if (!destination) return;
       stopTimer();
       setStep(3);
-      el("status").textContent = "Redirecting...";
       location.assign(destination.href);
     };
 
@@ -308,22 +344,33 @@
         el("confirm").disabled = false;
         el("continue").disabled = true;
         el("continue").textContent = "Continue to website";
-        el("status").textContent = "Ready for verification.";
         setStep(1);
       } else if (history.length > 1) {
         history.back();
       }
     };
 
-    el("copyBtn").onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(location.href);
-        el("copyBtn").textContent = "Copied!";
-        setTimeout(() => { el("copyBtn").textContent = "Copy link"; }, 1800);
-      } catch {
-        el("copyBtn").textContent = "Failed";
-        setTimeout(() => { el("copyBtn").textContent = "Copy link"; }, 1800);
-      }
+    const baseGateway = `${location.origin}${location.pathname}`;
+    const updateEncoded = () => {
+      const val = el("rawInput").value.trim();
+      if (!val) { el("encodedOutput").value = ""; return; }
+      const codec = el("codecSelect").value;
+      el("encodedOutput").value = codec === "b64"
+        ? `${baseGateway}?b64=${toBase64Url(val)}`
+        : `${baseGateway}?u=${encodeURIComponent(val)}`;
+    };
+
+    el("toggleEncoder").onclick = () => {
+      el("encoderPanel").hidden = !el("encoderPanel").hidden;
+    };
+    el("rawInput").oninput = updateEncoded;
+    el("codecSelect").onchange = updateEncoded;
+
+    el("copyEncoded").onclick = async () => {
+      if (!el("encodedOutput").value) return;
+      await navigator.clipboard.writeText(el("encodedOutput").value);
+      el("copyEncoded").textContent = "Copied!";
+      setTimeout(() => { el("copyEncoded").textContent = "Copy encoded link"; }, 1600);
     };
   </script>
 </body>
