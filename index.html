@@ -3,218 +3,275 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ECCHI HAREM — Gateway</title>
+<title>External Link Gateway</title>
 <style>
   :root {
-    --bg: #07050e;
-    --panel: #120b1f;
-    --pink: #ff2e88;
-    --violet: #9d4edd;
-    --cyan: #38bdf8;
-    --text: #f7f4ff;
-    --muted: #b5a5c9;
-    --line: rgba(255, 46, 136, 0.32);
+    --bg: #05040a;
+    --panel: rgba(16, 12, 28, 0.72);
+    --accent-1: #ff2e88;
+    --accent-2: #8b5cf6;
+    --accent-3: #22d3ee;
+    --text: #f8f7ff;
+    --muted: #a69dbb;
+    --border: rgba(255, 255, 255, 0.12);
   }
 
-  * { box-sizing: border-box; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
   body {
-    margin: 0;
     min-height: 100vh;
     display: grid;
     place-items: center;
-    padding: 80px 20px 28px;
+    padding: 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    background:
-      radial-gradient(circle at 20% 10%, rgba(255, 46, 136, 0.22), transparent 45%),
-      radial-gradient(circle at 85% 20%, rgba(157, 78, 221, 0.24), transparent 45%),
-      var(--bg);
+    background-color: var(--bg);
+    overflow: hidden;
+    position: relative;
   }
 
-  .support-btn {
+  /* Subtle cyber grid background */
+  body::before {
+    content: "";
     position: fixed;
-    top: 16px;
-    left: 16px;
-    z-index: 20;
-    width: 2.2in;
-    max-width: calc(100vw - 32px);
-    padding: 11px 16px;
-    border-radius: 999px;
-    text-align: center;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 0.8px;
-    color: #fff;
-    background: linear-gradient(90deg, var(--pink), var(--violet));
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: 0 8px 22px rgba(255, 46, 136, 0.32);
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(circle at center, black 35%, transparent 80%);
+    pointer-events: none;
+    z-index: 0;
   }
 
+  /* Animated ambient glow orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.45;
+    pointer-events: none;
+    z-index: 0;
+    animation: float 14s ease-in-out infinite alternate;
+  }
+
+  .orb-1 {
+    width: 340px;
+    height: 340px;
+    background: var(--accent-1);
+    top: -80px;
+    left: -60px;
+  }
+
+  .orb-2 {
+    width: 380px;
+    height: 380px;
+    background: var(--accent-2);
+    bottom: -100px;
+    right: -80px;
+    animation-delay: -5s;
+  }
+
+  .orb-3 {
+    width: 240px;
+    height: 240px;
+    background: var(--accent-3);
+    top: 40%;
+    left: 60%;
+    opacity: 0.22;
+    animation-delay: -9s;
+  }
+
+  @keyframes float {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(35px, -30px) scale(1.12); }
+  }
+
+  /* Glassmorphism main card */
   .card {
+    position: relative;
+    z-index: 1;
     width: 100%;
-    max-width: 480px;
-    padding: 30px 24px;
-    border-radius: 24px;
+    max-width: 440px;
+    padding: 36px 28px;
+    border-radius: 28px;
     text-align: center;
     background: var(--panel);
-    border: 1px solid var(--line);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--border);
+    box-shadow:
+      0 30px 70px rgba(0, 0, 0, 0.75),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
 
-  .top {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 14px;
+  .icon-ring {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 18px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, rgba(255, 46, 136, 0.22), rgba(34, 211, 238, 0.2));
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 10px 28px rgba(139, 92, 246, 0.28);
   }
 
-  .logo {
-    font-size: 22px;
-    font-weight: 900;
-    letter-spacing: 3px;
-    background: linear-gradient(90deg, #ff70b8, #c77dff, var(--cyan));
+  .icon-ring svg {
+    width: 26px;
+    height: 26px;
+    stroke: #ffffff;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, #ffffff, #e2d9ff, #9be7ff);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
-  .badge {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    padding: 4px 8px;
-    border-radius: 999px;
-    color: #ffd6e8;
-    background: rgba(255, 46, 136, 0.2);
-    border: 1px solid rgba(255, 46, 136, 0.5);
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 24px;
   }
 
-  h1 { margin: 6px 0 8px; font-size: 28px; }
-  p { margin: 0 auto 14px; color: var(--muted); line-height: 1.6; font-size: 14px; }
-
+  /* 3-step indicator */
   .steps {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin: 20px 0;
+    margin-bottom: 22px;
   }
 
   .step {
-    padding: 12px 6px;
-    border-radius: 14px;
+    padding: 10px 6px;
+    border-radius: 12px;
     font-size: 12px;
-    color: #8f7ea3;
-    border: 1px solid rgba(199, 125, 255, 0.2);
-    background: rgba(7, 5, 14, 0.6);
+    font-weight: 600;
+    color: #7c7296;
+    background: rgba(5, 4, 10, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    transition: all 0.25s ease;
   }
 
   .step.active {
-    color: var(--text);
-    border-color: var(--pink);
-    background: rgba(255, 46, 136, 0.18);
+    color: #ffffff;
+    border-color: rgba(255, 46, 136, 0.65);
+    background: linear-gradient(135deg, rgba(255, 46, 136, 0.22), rgba(139, 92, 246, 0.2));
+    box-shadow: 0 0 18px rgba(255, 46, 136, 0.22);
   }
 
+  /* Destination box */
   .box {
-    padding: 14px;
-    border-radius: 14px;
-    background: rgba(7, 5, 14, 0.85);
-    border: 1px dashed rgba(199, 125, 255, 0.3);
-    margin-bottom: 16px;
+    padding: 18px 16px;
+    border-radius: 16px;
+    background: rgba(5, 4, 10, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 20px;
   }
 
   .label {
     display: block;
     font-size: 10px;
-    letter-spacing: 2.5px;
-    color: var(--muted);
     font-weight: 700;
+    letter-spacing: 2.2px;
+    color: var(--muted);
     margin-bottom: 6px;
   }
 
-  #host { margin: 0; font-size: 15px; color: var(--cyan); word-break: break-word; }
-  #status { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
-  #error { color: #ff7aa2; font-size: 13px; margin-top: 6px; min-height: 18px; }
+  #host {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent-3);
+    word-break: break-word;
+  }
 
-  .actions { display: grid; gap: 10px; }
+  #error {
+    color: #ff7aa2;
+    font-size: 13px;
+    margin-top: 6px;
+    min-height: 16px;
+  }
+
+  /* Buttons */
+  .actions {
+    display: grid;
+    gap: 10px;
+  }
 
   button {
-    display: block;
     width: 100%;
     padding: 14px;
     border: 0;
-    border-radius: 12px;
-    font-size: 15px;
+    border-radius: 14px;
+    font-size: 14.5px;
     font-weight: 700;
-    color: #fff;
+    color: #ffffff;
     cursor: pointer;
-    transition: transform 0.15s ease, opacity 0.2s ease;
+    transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
   }
 
-  button:hover:not(:disabled) { transform: translateY(-1px); }
-  button:disabled { opacity: 0.35; cursor: not-allowed; }
+  button:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
 
-  #confirm { background: linear-gradient(90deg, var(--pink), var(--violet)); }
-  #continue { background: linear-gradient(90deg, var(--violet), var(--cyan)); }
-  #cancel { background: transparent; border: 1px solid rgba(255, 255, 255, 0.16); color: var(--muted); }
+  button:active:not(:disabled) {
+    transform: translateY(0);
+  }
 
-  .meta {
-    margin-top: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 12px;
+  button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    box-shadow: none !important;
+  }
+
+  #confirm {
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    box-shadow: 0 10px 24px rgba(255, 46, 136, 0.32);
+  }
+
+  #continue {
+    background: linear-gradient(90deg, var(--accent-2), var(--accent-3));
+    box-shadow: 0 10px 24px rgba(34, 211, 238, 0.28);
+  }
+
+  #cancel {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     color: var(--muted);
   }
 
-  .pill-btn {
-    width: auto;
-    padding: 7px 13px;
-    border-radius: 999px;
-    font-size: 12px;
+  #cancel:hover:not(:disabled) {
+    color: #ffffff;
     background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: var(--text);
   }
-
-  .encoder {
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    text-align: left;
-  }
-
-  .row { display: flex; gap: 8px; margin-bottom: 8px; }
-
-  input, select, textarea {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid rgba(199, 125, 255, 0.28);
-    background: #090612;
-    color: var(--text);
-    font-size: 13px;
-    font-family: inherit;
-  }
-
-  textarea { min-height: 66px; resize: vertical; margin-bottom: 8px; }
 </style>
 </head>
 <body>
-  <a class="support-btn" href="https://t.me/+lXdIeKLMNtk0ZmE9" target="_blank" rel="noopener noreferrer">
-    Support
-  </a>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
 
   <main class="card">
-    <div class="top">
-      <span class="logo">✦ ECCHI HAREM</span>
-      <span class="badge">18+</span>
+    <div class="icon-ring" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <line x1="10" y1="14" x2="21" y2="3"></line>
+      </svg>
     </div>
 
-    <h1>One step away.</h1>
-    <p>Confirm before leaving <strong>ECCHI HAREM</strong> for the external link.</p>
+    <h1>Leaving This Page</h1>
+    <p class="subtitle">Please verify your destination below before continuing to the external link.</p>
 
     <div class="steps">
       <div class="step active" id="s1">1. Review</div>
@@ -224,8 +281,7 @@
 
     <div class="box">
       <span class="label">DESTINATION</span>
-      <h3 id="host">Checking link...</h3>
-      <p id="status"></p>
+      <div id="host">Checking link...</div>
       <div id="error"></div>
     </div>
 
@@ -234,143 +290,50 @@
       <button id="continue" disabled>Continue to website</button>
       <button id="cancel" type="button">Reset / Go back</button>
     </div>
-
-    <div class="meta">
-      <span id="modeLabel">Encoding: auto</span>
-      <button id="toggleEncoder" class="pill-btn" type="button">Link Encoder</button>
-    </div>
-
-    <section class="encoder" id="encoderPanel" hidden>
-      <span class="label">BUILD ENCODED GATEWAY LINK</span>
-      <div class="row">
-        <input id="rawInput" type="url" placeholder="https://example.com/page">
-        <select id="codecSelect" style="max-width: 120px;">
-          <option value="b64">Base64</option>
-          <option value="pct">Percent</option>
-        </select>
-      </div>
-      <textarea id="encodedOutput" readonly placeholder="Encoded link appears here..."></textarea>
-      <button id="copyEncoded" class="pill-btn" type="button" style="width:100%;">Copy encoded link</button>
-    </section>
   </main>
 
   <script>
-    const params = new URLSearchParams(location.search);
+    const raw = new URLSearchParams(location.search).get("url");
     const el = (id) => document.getElementById(id);
     const steps = [el("s1"), el("s2"), el("s3")];
     let destination = null;
-    let timer = null;
 
-    const setStep = (n) => steps.forEach((s, i) => s.classList.toggle("active", i === n - 1));
-    const stopTimer = () => { if (timer) { clearInterval(timer); timer = null; } };
-
-    const toBase64Url = (str) =>
-      btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-
-    const fromBase64Url = (str) => {
-      const norm = str.replace(/-/g, "+").replace(/_/g, "/");
-      const padded = norm + "=".repeat((4 - (norm.length % 4)) % 4);
-      return decodeURIComponent(escape(atob(padded)));
-    };
-
-    function resolveDestination() {
-      const b64 = params.get("b64");
-      if (b64) return { raw: fromBase64Url(b64), mode: "base64" };
-
-      const u = params.get("u");
-      if (u) return { raw: decodeURIComponent(u), mode: "percent" };
-
-      const urlParam = params.get("url");
-      if (!urlParam) throw new Error("No destination link provided.");
-
-      // If someone pasted a Base64 string inside ?url=
-      if (/^[A-Za-z0-9\-_]{12,}$/.test(urlParam) && !urlParam.includes("://")) {
-        try {
-          const decoded = fromBase64Url(urlParam);
-          if (/^https?:\/\//i.test(decoded)) return { raw: decoded, mode: "base64 (?url=)" };
-        } catch {}
-      }
-
-      const decodedPct = decodeURIComponent(urlParam);
-      return { raw: decodedPct, mode: decodedPct !== urlParam ? "percent (?url=)" : "plain (?url=)" };
-    }
+    const setStep = (n) =>
+      steps.forEach((s, i) => s.classList.toggle("active", i === n - 1));
 
     try {
-      const { raw, mode } = resolveDestination();
+      if (!raw) throw new Error("No link provided. Add ?url=https://example.com");
       destination = new URL(raw);
       if (!["http:", "https:"].includes(destination.protocol)) {
         throw new Error("Only HTTP and HTTPS links are allowed.");
       }
-      el("modeLabel").textContent = `Encoding: ${mode}`;
       el("host").textContent = destination.hostname;
-      el("status").textContent = "Ready for verification.";
       el("confirm").disabled = false;
     } catch (err) {
-      el("host").textContent = "Invalid destination";
+      el("host").textContent = "Invalid link";
       el("error").textContent = err.message;
     }
 
     el("confirm").onclick = () => {
-      if (!destination) return;
       el("confirm").disabled = true;
       el("continue").disabled = false;
       setStep(2);
-
-      let left = 5;
-      el("continue").textContent = `Continue now (${left}s)`;
-      stopTimer();
-      timer = setInterval(() => {
-        left -= 1;
-        if (left <= 0) {
-          stopTimer();
-          el("continue").textContent = "Continue to website";
-          el("status").textContent = "Ready to go.";
-        } else {
-          el("continue").textContent = `Continue now (${left}s)`;
-        }
-      }, 1000);
     };
 
     el("continue").onclick = () => {
       if (!destination) return;
-      stopTimer();
       setStep(3);
       location.assign(destination.href);
     };
 
     el("cancel").onclick = () => {
-      stopTimer();
       if (destination) {
         el("confirm").disabled = false;
         el("continue").disabled = true;
-        el("continue").textContent = "Continue to website";
         setStep(1);
       } else if (history.length > 1) {
         history.back();
       }
-    };
-
-    const baseGateway = `${location.origin}${location.pathname}`;
-    const updateEncoded = () => {
-      const val = el("rawInput").value.trim();
-      if (!val) { el("encodedOutput").value = ""; return; }
-      const codec = el("codecSelect").value;
-      el("encodedOutput").value = codec === "b64"
-        ? `${baseGateway}?b64=${toBase64Url(val)}`
-        : `${baseGateway}?u=${encodeURIComponent(val)}`;
-    };
-
-    el("toggleEncoder").onclick = () => {
-      el("encoderPanel").hidden = !el("encoderPanel").hidden;
-    };
-    el("rawInput").oninput = updateEncoded;
-    el("codecSelect").onchange = updateEncoded;
-
-    el("copyEncoded").onclick = async () => {
-      if (!el("encodedOutput").value) return;
-      await navigator.clipboard.writeText(el("encodedOutput").value);
-      el("copyEncoded").textContent = "Copied!";
-      setTimeout(() => { el("copyEncoded").textContent = "Copy encoded link"; }, 1600);
     };
   </script>
 </body>
